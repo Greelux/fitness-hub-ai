@@ -27,20 +27,20 @@ export default function AICoach() {
         setError("");
 
         try {
-            const reply = await sendMessage(newMessages);
-
-            setMessages([
-                ...newMessages,
-                {
-                    role: "assistant",
-                    content: reply
-                }
-            ]);
-        } catch {
-            setError("Failed to connect to AI Coach.");
-        } finally {
-            setLoading(false);
-        }
+            await sendMessage(newMessages, (text) => {
+                setMessages([
+                    ...newMessages,
+                    {
+                        role: "assistant",
+                        content: text
+                    }
+                ]);
+            });
+    } catch {
+        setError("Failed to connect to AI Coach.");
+    } finally {
+        setLoading(false);
+    }
     }
 
     return (
