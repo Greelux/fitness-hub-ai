@@ -1,0 +1,85 @@
+import { useState } from "react";
+import { sendMessage } from "../api/chat";
+import "./AICoach.css";
+
+export default function AICoach() {
+    const [messages, setMessages] = useState([]);
+    const [input, setInput] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+
+    async function handleSend(e) {
+        e.preventDefault();
+
+        if (!input.trim() || loading) return;
+
+        const newMessages = [
+            ...messages,
+            {
+                role: "user",
+                content: input.trim()
+            }
+        ];
+
+        setMessages(newMessages);
+        setInput("");
+        setLoading(true);
+        setError("");
+
+        try {
+            const reply = await sendMessage(newMessages);
+
+            setMessages([
+                ...newMessages,
+                {
+                    role: "assistant",
+                    content: reply
+                }
+            ]);
+        } catch {
+            setError("Failed to connect to AI Coach.");
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    return (
+        <section className="ai-coach">
+            <h1>AI Coach</h1>
+            <p>Your personal fitness assistant</p>
+
+            <div className="chat-messages">
+                {messages.map((message, index) => (
+                    <div
+                        key={index}
+                        className={`message ${message.role}`}
+                    >
+                        <strong>
+                            {message.role === "user"
+                                ? "You"
+                                : "AI Coach"}
+                        </strong>
+
+                        <div>{message.content}</div>
+                    </div>
+                ))}
+
+                {loading && <p>Thinking...</p>}
+                {error && <p className="chat-error">{error}</p>}
+            </div>
+
+            <form className="chat-form" onSubmit={handleSend}>
+                <input
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="Ask your fitness coach..."
+                    disabled={loading}
+                />
+
+                <button disabled={loading || !input.trim()}>
+                    Send
+                </button>
+            </form>
+        </section>
+    );
+}

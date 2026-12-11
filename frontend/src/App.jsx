@@ -1,3 +1,4 @@
+import AICoach from "./pages/AICoach.jsx";
 import { Routes, Route } from "react-router-dom"; // перемикання сторінок без перезавантаження)
 import Navbar from "./components/Navbar.jsx"; // Імпорт шапки
 import Home from "./pages/Home.jsx"; // Імпорт сторінки Home
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="/workouts" element={<Workouts />} />
           <Route path="/nutrition" element={<Nutrition />} />
           <Route path="/progress" element={<Progress />} />
+          <Route path="/ai-coach" element={<AICoach />} />
         </Routes>
       </main>
     </div>

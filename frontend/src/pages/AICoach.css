@@ -1,0 +1,70 @@
+.ai-coach {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.chat-messages {
+    height: 450px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid #555;
+    border-radius: 16px;
+    text-align: left;
+}
+
+.message {
+    padding: 14px 18px;
+    border-radius: 12px;
+    max-width: 85%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.message strong {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.message.user {
+    align-self: flex-end;
+    background: #5145cd;
+    color: white;
+}
+
+.message.assistant {
+    align-self: flex-start;
+    background: rgba(128, 128, 128, 0.15);
+}
+
+.chat-form {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.chat-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #555;
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+}
+
+.chat-form button {
+    background: #5145cd;
+    color: white;
+}
+
+.chat-form button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.chat-error {
+    color: #ef4444;
+}
