@@ -13,19 +13,37 @@ function normalizeMarkdown(text) {
 }
 
 export default function AICoach() {
-    const [messages, setMessages] = useState([]);
     const [input, setInput] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const chatRef = useRef(null);
+    const [messages, setMessages] = useState(() => {
+        try {
+            const saved = localStorage.getItem("ai-coach-history");
+            const parsed = saved ? JSON.parse(saved) : [];
+
+            return Array.isArray(parsed) ? parsed : [];
+        } catch {
+            return [];
+        }
+    });
 
     useEffect(() => {
-        const chat = chatRef.current;
-
-        if (chat) {
-            chat.scrollTop = chat.scrollHeight;
+        if (chatRef.current) {
+            chatRef.current.scrollTop = chatRef.current.scrollHeight;
+        }
+        if (!loading) {
+            localStorage.setItem("ai-coach-history", JSON.stringify(messages));
         }
     }, [messages, loading, error]);
+
+    function clearHistory() {
+        if (loading) return;
+
+        setMessages([]);
+        setError("");
+        localStorage.removeItem("ai-coach-history");
+    }
 
     async function handleSend(e) {
         e.preventDefault();
@@ -64,7 +82,17 @@ export default function AICoach() {
 
     return (
         <section className="ai-coach">
-            <h1>AI Coach</h1>
+            <div className="ai-coach-header">
+                <h1>AI Coach</h1>
+
+                <button
+                    className="new-chat-button"
+                    onClick={clearHistory}
+                    disabled={loading}
+                >
+                    + New Chat
+                </button>
+            </div>
             <p>Your personal fitness assistant</p>
 
             <div className="chat-messages" ref={chatRef}>

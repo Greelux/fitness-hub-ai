@@ -135,3 +135,29 @@
 .message.assistant {
     max-width: 95%;
 }
+
+.ai-coach-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.new-chat-button {
+    padding: 10px 16px;
+    border: 1px solid #555;
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.new-chat-button:hover:not(:disabled) {
+    background: rgba(128, 128, 128, 0.15);
+}
+
+.new-chat-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
