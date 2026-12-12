@@ -1,6 +1,6 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { sendMessage } from "../api/chat";
 import "./AICoach.css";
 
@@ -17,6 +17,15 @@ export default function AICoach() {
     const [input, setInput] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const chatRef = useRef(null);
+
+    useEffect(() => {
+        const chat = chatRef.current;
+
+        if (chat) {
+            chat.scrollTop = chat.scrollHeight;
+        }
+    }, [messages, loading, error]);
 
     async function handleSend(e) {
         e.preventDefault();
@@ -58,7 +67,7 @@ export default function AICoach() {
             <h1>AI Coach</h1>
             <p>Your personal fitness assistant</p>
 
-            <div className="chat-messages">
+            <div className="chat-messages" ref={chatRef}>
                 {messages.map((message, index) => (
                     <div
                         key={index}
