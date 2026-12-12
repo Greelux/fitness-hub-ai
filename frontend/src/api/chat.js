@@ -4,6 +4,7 @@ const API_URL =
 export async function sendMessage(messages, onUpdate,signal) {
     const response = await fetch(`${API_URL}/chat/stream`, {
         method: "POST",
+        signal,
         headers: {
             "Content-Type": "application/json"
         },
