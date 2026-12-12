@@ -1,6 +1,16 @@
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { useState } from "react";
 import { sendMessage } from "../api/chat";
 import "./AICoach.css";
+
+
+function normalizeMarkdown(text) {
+    return text.replace(
+        /```(?:markdown|md)?[ \t]*\r?\n(\|[\s\S]*?)```/gi,
+        "\n\n$1\n\n"
+    );
+}
 
 export default function AICoach() {
     const [messages, setMessages] = useState([]);
@@ -60,7 +70,15 @@ export default function AICoach() {
                                 : "AI Coach"}
                         </strong>
 
-                        <div>{message.content}</div>
+                        <div className="message-content">
+                            {message.role === "assistant" ? (
+                                <ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml>
+                                    {normalizeMarkdown(message.content)}
+                                </ReactMarkdown>
+                            ) : (
+                                message.content
+                            )}
+                        </div>
                     </div>
                 ))}
 
