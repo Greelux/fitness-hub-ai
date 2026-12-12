@@ -161,3 +161,14 @@
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+.chat-form .stop-button {
+    background: #dc2626;
+    color: white;
+    min-width: 85px;
+    transition: background 0.2s;
+}
+
+.chat-form .stop-button:hover {
+    background: #b91c1c;
+}

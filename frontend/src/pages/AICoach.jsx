@@ -17,6 +17,7 @@ export default function AICoach() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const chatRef = useRef(null);
+    const abortControllerRef = useRef(null);
     const [messages, setMessages] = useState(() => {
         try {
             const saved = localStorage.getItem("ai-coach-history");
@@ -44,6 +45,12 @@ export default function AICoach() {
         setError("");
         localStorage.removeItem("ai-coach-history");
     }
+    
+    useEffect(() => {
+        return () => {
+            abortControllerRef.current?.abort();
+        };
+    }, []);
 
     async function handleSend(e) {
         e.preventDefault();
@@ -57,29 +64,39 @@ export default function AICoach() {
                 content: input.trim()
             }
         ];
+    
 
         setMessages(newMessages);
         setInput("");
         setLoading(true);
         setError("");
 
-        try {
-            await sendMessage(newMessages, (text) => {
-                setMessages([
-                    ...newMessages,
-                    {
-                        role: "assistant",
-                        content: text
-                    }
-                ]);
-            });
-    } catch {
-        setError("Failed to connect to AI Coach.");
-    } finally {
-        setLoading(false);
-    }
-    }
+        const controller = new AbortController();
+            abortControllerRef.current = controller;
 
+            try {
+                await sendMessage(newMessages, (text) => {
+                    setMessages([
+                        ...newMessages,
+                        {
+                            role: "assistant",
+                            content: text
+                        }
+                    ]);
+                }, controller.signal);
+            } catch (err) {
+                if (!controller.signal.aborted) {
+                    setError("Failed to connect to AI Coach.");
+                }
+            } finally {
+                setLoading(false);
+                abortControllerRef.current = null;
+            }
+
+    }
+    function stopGeneration() {
+        abortControllerRef.current?.abort();
+    }
     return (
         <section className="ai-coach">
             <div className="ai-coach-header">
@@ -131,9 +148,22 @@ export default function AICoach() {
                     disabled={loading}
                 />
 
-                <button disabled={loading || !input.trim()}>
-                    Send
-                </button>
+                {loading ? (
+                    <button
+                        type="button"
+                        className="stop-button"
+                        onClick={stopGeneration}
+                    >
+                        ■ Stop
+                    </button>
+                ) : (
+                    <button
+                        type="submit"
+                        disabled={!input.trim()}
+                    >
+                        Send
+                    </button>
+                )}
             </form>
         </section>
     );
