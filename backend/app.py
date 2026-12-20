@@ -1,16 +1,13 @@
 from __future__ import annotations
-
 import json
-import time
-from typing import List, Dict
-
+from typing import List
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field
-
+from schemas.chat import ChatMessage, ChatRequest
 from openai import OpenAI, AuthenticationError, RateLimitError, OpenAIError
+from core.rate_limit import check_rate_limit
 
 load_dotenv()
 
@@ -25,32 +22,6 @@ app.add_middleware(
 )
 
 client = OpenAI()
-
-RATE_WINDOW_SEC = 60
-RATE_MAX_REQ = 30
-_hits: Dict[str, List[float]] = {}
-
-
-def check_rate_limit(client_id: str) -> None:
-    now = time.time()
-    times = [t for t in _hits.get(client_id, []) if now - t < RATE_WINDOW_SEC]
-    if len(times) >= RATE_MAX_REQ:
-        raise HTTPException(status_code=429, detail="Rate limit exceeded")
-    times.append(now)
-    _hits[client_id] = times
-
-
-class ChatMessage(BaseModel):
-    role: str = Field(..., examples=["user", "assistant", "system"])
-    content: str
-
-
-class ChatRequest(BaseModel):
-    messages: List[ChatMessage]
-    model: str = "gpt-4o-mini"
-    temperature: float = 0.4
-    max_output_tokens: int = 500
-    instructions: str | None = None
 
 
 def trim_messages(messages: List[ChatMessage], max_chars: int = 8000) -> List[dict]:
