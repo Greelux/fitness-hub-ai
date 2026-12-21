@@ -8,6 +8,7 @@ from fastapi.responses import StreamingResponse
 from schemas.chat import ChatMessage, ChatRequest
 from openai import OpenAI, AuthenticationError, RateLimitError, OpenAIError
 from core.rate_limit import check_rate_limit
+from services.prompts import FITNESS_COACH_PROMPT
 
 load_dotenv()
 
@@ -53,7 +54,7 @@ def chat(req: ChatRequest, request: Request):
             input=input_msgs,
             temperature=req.temperature,
             max_output_tokens=req.max_output_tokens,
-            instructions=req.instructions,
+            instructions=FITNESS_COACH_PROMPT,
             store=False,
         )
         return {"text": resp.output_text}
@@ -81,7 +82,7 @@ def chat_stream(req: ChatRequest, request: Request):
             input=input_msgs,
             temperature=req.temperature,
             max_output_tokens=req.max_output_tokens,
-            instructions=req.instructions,
+            instructions=FITNESS_COACH_PROMPT,
             stream=True,
             store=False,
         )

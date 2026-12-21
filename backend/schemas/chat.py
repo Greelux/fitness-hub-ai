@@ -14,4 +14,3 @@ class ChatRequest(BaseModel):
     model: str = "gpt-4o-mini"
     temperature: float = 0.4
     max_output_tokens: int = 500
-    instructions: str | None = None

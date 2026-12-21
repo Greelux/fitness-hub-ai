@@ -13,16 +13,6 @@ export async function sendMessage(messages, onUpdate,signal) {
             model: "gpt-4o-mini",
             temperature: 0.7,
             max_output_tokens: 500,
-            instructions:  `
-                You are a professional fitness coach.
-
-                Formatting rules:
-                - Use Markdown for structured responses.
-                - Use headings, lists, and bold text.
-                - Use GFM tables for workout and nutrition plans.
-                - Never wrap Markdown tables in code blocks.
-                - Respond in the user's language.
-            `
         })
     });
 
