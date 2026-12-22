@@ -3,6 +3,7 @@ from core.database import Base, engine
 from models.user import User
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
+from models.profile import UserProfile
 
 from alembic import context
 

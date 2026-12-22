@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import chat, health, auth
+
+from routers import auth, chat, health, profile
+
 
 app = FastAPI(
     title="Fitness Hub AI",
@@ -18,3 +20,4 @@ app.add_middleware(
 app.include_router(health.router)
 app.include_router(chat.router)
 app.include_router(auth.router)
+app.include_router(profile.router)
