@@ -9,6 +9,8 @@ import useLocalStorage from "./hooks/useLocalStorage"; // Хук для збер
 import "./App.css"; // Підключаємо стилі для App
 import Auth from "./pages/Auth";
 import { RequireAuth } from "./context/AuthContext";
+import Profile from "./pages/Profile";
+
 
 export default function App() {
   const [theme, setTheme] = useLocalStorage("theme", "dark");
@@ -25,6 +27,7 @@ export default function App() {
           <Route path="/progress" element={<Progress />} />
           <Route path="/ai-coach" element={<RequireAuth><AICoach /></RequireAuth>}/>
           <Route path="/auth" element={<Auth />} />
+          <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>}/>
         </Routes>
       </main>
     </div>

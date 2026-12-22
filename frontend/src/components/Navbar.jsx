@@ -13,6 +13,7 @@ export default function Navbar({ theme, setTheme }) {
         <NavLink className="navLink" to="/ai-coach">AI Coach</NavLink>
         <AuthControls />
         <ThemeToggle theme={theme} setTheme={setTheme} />
+        <NavLink className="navLink" to="/profile">Profile</NavLink>
       </nav>
     </header>
   );
