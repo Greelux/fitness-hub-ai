@@ -1,7 +1,9 @@
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Depends
 from fastapi.responses import StreamingResponse
 from openai import AuthenticationError, RateLimitError, OpenAIError
 
+
+from core.tokens import get_current_user
 from schemas.chat import ChatRequest
 from core.rate_limit import check_rate_limit
 from services.ai_service import (
@@ -10,7 +12,11 @@ from services.ai_service import (
     generate_sse,
 )
 
-router = APIRouter(prefix="/chat", tags=["Chat"])
+router = APIRouter(
+    prefix="/chat",
+    tags=["Chat"],
+    dependencies=[Depends(get_current_user)]
+)
 
 
 def handle_openai_error(error: OpenAIError) -> HTTPException:
