@@ -3,6 +3,7 @@ import remarkGfm from "remark-gfm";
 import { useState, useEffect, useRef } from "react";
 import { sendMessage } from "../api/chat";
 import "./AICoach.css";
+import { useAuth } from "../context/AuthContext";
 
 
 function normalizeMarkdown(text) {
@@ -13,6 +14,8 @@ function normalizeMarkdown(text) {
 }
 
 export default function AICoach() {
+    const { token, user, logout } = useAuth();
+    const historyKey = `ai-coach-history:${user.id}`;
     const [input, setInput] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
@@ -20,7 +23,7 @@ export default function AICoach() {
     const abortControllerRef = useRef(null);
     const [messages, setMessages] = useState(() => {
         try {
-            const saved = localStorage.getItem("ai-coach-history");
+            const saved = localStorage.getItem("historyKey");
             const parsed = saved ? JSON.parse(saved) : [];
 
             return Array.isArray(parsed) ? parsed : [];
@@ -34,16 +37,16 @@ export default function AICoach() {
             chatRef.current.scrollTop = chatRef.current.scrollHeight;
         }
         if (!loading) {
-            localStorage.setItem("ai-coach-history", JSON.stringify(messages));
+            localStorage.setItem("historyKey", JSON.stringify(messages));
         }
-    }, [messages, loading, error]);
+    }, [messages, loading, error, historyKey]);
 
     function clearHistory() {
         if (loading) return;
 
         setMessages([]);
         setError("");
-        localStorage.removeItem("ai-coach-history");
+        localStorage.removeItem(historyKey);
     }
     
     useEffect(() => {
@@ -83,7 +86,7 @@ export default function AICoach() {
                             content: text
                         }
                     ]);
-                }, controller.signal);
+                }, controller.signal, token);
             } catch (err) {
                 if (!controller.signal.aborted) {
                     setError("Failed to connect to AI Coach.");

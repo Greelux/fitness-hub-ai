@@ -1,12 +1,13 @@
 const API_URL =
     import.meta.env.VITE_API_URL || "http://localhost:8000";
 
-export async function sendMessage(messages, onUpdate,signal) {
+export async function sendMessage(messages, onUpdate, signal, token) {
     const response = await fetch(`${API_URL}/chat/stream`, {
         method: "POST",
         signal,
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
         },
         body: JSON.stringify({
             messages,

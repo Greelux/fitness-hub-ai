@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle.jsx";
+import { AuthControls } from "../context/AuthContext";
 
 export default function Navbar({ theme, setTheme }) {
   return (
@@ -10,6 +11,7 @@ export default function Navbar({ theme, setTheme }) {
         <NavLink className="navLink" to="/nutrition">Nutrition</NavLink>
         <NavLink className="navLink" to="/progress">Progress</NavLink>
         <NavLink className="navLink" to="/ai-coach">AI Coach</NavLink>
+        <AuthControls />
         <ThemeToggle theme={theme} setTheme={setTheme} />
       </nav>
     </header>

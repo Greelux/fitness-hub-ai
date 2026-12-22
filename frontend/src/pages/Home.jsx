@@ -11,11 +11,7 @@ export default function Home() { // Функціональний компоне�
     <div className="homeTop">
       <div>
         <h2>Fitness Hub</h2>
-        <p style={{ opacity: 0.9, maxWidth: 700 }}>
-          Тут ти можеш додавати тренування, вести харчування та відстежувати прогрес.
-          Дані зберігаються у браузері (localStorage).
-        </p>
-
+        <p>Your personal AI-powered fitness platform. Track workouts, manage nutrition, and achieve your fitness goals.</p>
         <div style={{ display: "flex", gap: 100, flexWrap: "wrap", margin: "16px 0" }}>
           <div className="card">
             <b>Workouts</b>

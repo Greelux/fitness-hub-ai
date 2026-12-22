@@ -7,6 +7,8 @@ import Nutrition from "./pages/Nutrition.jsx"; // Імпорт сторінки 
 import Progress from "./pages/Progress.jsx"; // Імпорт сторінки Progress
 import useLocalStorage from "./hooks/useLocalStorage"; // Хук для збереження даних
 import "./App.css"; // Підключаємо стилі для App
+import Auth from "./pages/Auth";
+import { RequireAuth } from "./context/AuthContext";
 
 export default function App() {
   const [theme, setTheme] = useLocalStorage("theme", "dark");
@@ -21,7 +23,8 @@ export default function App() {
           <Route path="/workouts" element={<Workouts />} />
           <Route path="/nutrition" element={<Nutrition />} />
           <Route path="/progress" element={<Progress />} />
-          <Route path="/ai-coach" element={<AICoach />} />
+          <Route path="/ai-coach" element={<RequireAuth><AICoach /></RequireAuth>}/>
+          <Route path="/auth" element={<Auth />} />
         </Routes>
       </main>
     </div>
