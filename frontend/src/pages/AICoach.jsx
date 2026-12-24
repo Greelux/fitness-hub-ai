@@ -23,7 +23,7 @@ export default function AICoach() {
     const abortControllerRef = useRef(null);
     const [messages, setMessages] = useState(() => {
         try {
-            const saved = localStorage.getItem("historyKey");
+            const saved = localStorage.getItem(historyKey);
             const parsed = saved ? JSON.parse(saved) : [];
 
             return Array.isArray(parsed) ? parsed : [];
@@ -37,7 +37,7 @@ export default function AICoach() {
             chatRef.current.scrollTop = chatRef.current.scrollHeight;
         }
         if (!loading) {
-            localStorage.setItem("historyKey", JSON.stringify(messages));
+            localStorage.setItem(historyKey, JSON.stringify(messages));
         }
     }, [messages, loading, error, historyKey]);
 
