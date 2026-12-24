@@ -1,23 +1,29 @@
-import useLocalStorage from "../hooks/useLocalStorage";
+import useRecords from "../hooks/useRecords";
 import WorkoutForm from "../components/WorkoutForm";
 import WorkoutList from "../components/WorkoutList";
 
 export default function Workouts() {
-  const [workouts, setWorkouts] = useLocalStorage("workouts", []);
+    const {
+        items: workouts,
+        add: addWorkout,
+        remove: deleteWorkout,
+        error,
+        ready,
+        busy
+    } = useRecords("/workouts");
 
-  function addWorkout(workout) {
-    setWorkouts((prev) => [...prev, workout]);
-  }
+    if (!ready) {
+        return <p>{error || "Loading workouts..."}</p>;
+    }
 
-  function deleteWorkout(id) {
-    setWorkouts((prev) => prev.filter((w) => w.id !== id));
-  }
+    return (
+        <div>
+            <h2>Workouts</h2>
 
-  return (
-    <div>
-      <h2>Workouts</h2>
-      <WorkoutForm onAdd={addWorkout} />
-      <WorkoutList items={workouts} onDelete={deleteWorkout} />
-    </div>
-  );
+            {error && <p role="alert">{error}</p>}
+
+            <WorkoutForm onAdd={addWorkout} disabled={busy} />
+            <WorkoutList items={workouts} onDelete={deleteWorkout} />
+        </div>
+    );
 }

@@ -22,12 +22,12 @@ export default function App() {
       <main className="container">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/workouts" element={<Workouts />} />
-          <Route path="/nutrition" element={<Nutrition />} />
-          <Route path="/progress" element={<Progress />} />
-          <Route path="/ai-coach" element={<RequireAuth><AICoach /></RequireAuth>}/>
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>}/>
+          <Route path="/workouts" element={<RequireAuth><Workouts/></RequireAuth>}/>
+          <Route path="/nutrition" element={<RequireAuth><Nutrition/></RequireAuth>}/>
+          <Route path="/progress" element={<RequireAuth><Progress/></RequireAuth>}/>
+          <Route path="/ai-coach" element={<RequireAuth><AICoach/></RequireAuth>}/>
+          <Route path="/auth" element={<Auth/>}/>
+          <Route path="/profile" element={<RequireAuth><Profile/></RequireAuth>}/>
         </Routes>
       </main>
     </div>

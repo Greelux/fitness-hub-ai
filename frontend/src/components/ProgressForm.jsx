@@ -1,27 +1,30 @@
 import { useState } from "react"; // useState хук для зберігання стану даних у компоненті
 
-export default function ProgressForm({ onAdd }) {  //onAdd,callback для додавання запису
+export default function ProgressForm({ onAdd, disabled }) {  //onAdd,callback для додавання запису
   const today = new Date().toISOString().slice(0, 10);    // Отримуємо сьогоднішню дату у форматі YYYY-MM-DD
 
   const [date, setDate] = useState(today);
   const [weight, setWeight] = useState("");
   const [note, setNote] = useState("");
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
+
     const w = Number(weight);
-    if (!date) return;  // Якщо дата не вибрана — виходимо
-    if (!w || w <= 0) return;  // Якщо вага не число або <= 0 — виходимо
-    onAdd({    // Викликаємо callback і передаємо новий запис прогресу
-      id: crypto.randomUUID(), // Генеруємо унікальний id для запису
-      date,
-      weight: +w.toFixed(1),
-      note: note.trim(),
+
+    if (!date || !Number.isFinite(w) || w <= 0) return;
+
+    const saved = await onAdd({
+        date,
+        weight: +w.toFixed(1),
+        note: note.trim()
     });
 
-    setWeight("");    // Очищаємо поле ваги після додавання
-    setNote("");   // Очищаємо поле нотатки після додавання
-  }
+    if (!saved) return;
+
+    setWeight("");
+    setNote("");
+}
 
   return (
     <form onSubmit={submit} style={{ display: "grid", gap: 10, maxWidth: 420 }}>
@@ -42,7 +45,9 @@ export default function ProgressForm({ onAdd }) {  //onAdd,callback для до�
         placeholder="Note (optional)"
       />
     
-      <button type="submit">Add entry</button>
+      <button type= "submit" disabled={disabled}>
+        Add entry
+      </button>
     </form>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export default function MealForm({ onAdd }) {
+export default function MealForm({ onAdd, disabled }) {
   const [name, setName] = useState(""); // Стан назви страви
   const [type, setType] = useState("breakfast"); // Стан типу прийому їжі
   const [kcal, setKcal] = useState(""); // Стан калорій
@@ -8,27 +8,28 @@ export default function MealForm({ onAdd }) {
   const [f, setF] = useState(""); // Стан жирів
   const [c, setC] = useState(""); // Стан вуглеводів
 
-  function submit(e) {  
+  async function submit(e) { 
     e.preventDefault();  // Забороняємо перезавантаження сторінки
-    if (!name.trim()) return;  // Якщо назва порожня return 0
-    onAdd({
-      id: crypto.randomUUID(),   // Генеруємо унікальний id
-      name: name.trim(),  // Зберігаємо назву без зайвих пробілів
-      type,
-      kcal: Number(kcal) || 0,
-      p: Number(p) || 0,
-      f: Number(f) || 0,
-      c: Number(c) || 0,
-      createdAt: new Date().toISOString(),
+    if (!name.trim()) return;
+
+    const saved = await onAdd({
+        name: name.trim(),
+        type,
+        kcal: Number(kcal) || 0,
+        p: Number(p) || 0,
+        f: Number(f) || 0,
+        c: Number(c) || 0
     });
 
-    setName(""); // Очищаємо поле назви після додавання
-    setType("breakfast"); // Повертаємо тип до breakfast
-    setKcal(""); // Очищаємо калорії
-    setP(""); // Очищаємо білки
-    setF(""); // Очищаємо жири
-    setC(""); // Очищаємо вуглеводи
-  }
+    if (!saved) return;
+
+    setName("");
+    setType("breakfast");
+    setKcal("");
+    setP("");
+    setF("");
+    setC("");
+}
 
   return (
     <form onSubmit={submit} style={{ display: "grid", gap: 10, maxWidth: 520 }}>
@@ -52,7 +53,9 @@ export default function MealForm({ onAdd }) {
         <input value={c} onChange={(e) => setC(e.target.value)} placeholder="C" inputMode="numeric" />
       </div>
 
-      <button type="submit">Add meal</button>
+      <button type= "submit" disabled={disabled}>
+        Add meal
+      </button>
     </form>
   );
 }

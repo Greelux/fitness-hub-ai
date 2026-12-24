@@ -1,26 +1,27 @@
 import { useState } from "react";
 
-export default function WorkoutForm({ onAdd }) {
+export default function WorkoutForm({ onAdd, disabled }) {
   const [name, setName] = useState("");
   const [type, setType] = useState("strength");
   const [minutes, setMinutes] = useState("");
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
+
     if (!name.trim()) return;
 
-    onAdd({
-      id: crypto.randomUUID(),
-      name: name.trim(),
-      type,
-      minutes: Number(minutes) || 0,
-      createdAt: new Date().toISOString(),
+    const saved = await onAdd({
+        name: name.trim(),
+        type,
+        minutes: Number(minutes) || 0
     });
+
+    if (!saved) return;
 
     setName("");
     setType("strength");
     setMinutes("");
-  }
+}
 
   return (
     <form onSubmit={submit} style={{ display: "grid", gap: 10, maxWidth: 420 }}>
@@ -43,7 +44,9 @@ export default function WorkoutForm({ onAdd }) {
         inputMode="numeric"
       />
 
-      <button type="submit">Add workout</button>
+      <button type="submit" disabled={disabled}>
+          Add workout
+      </button>
     </form>
   );
 }
