@@ -4,6 +4,7 @@ from models.user import User
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 from models.profile import UserProfile
+from models.records import Workout, Meal, ProgressEntry
 
 from alembic import context
 
