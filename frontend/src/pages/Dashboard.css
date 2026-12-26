@@ -1,0 +1,240 @@
+.dashboard {
+  display: grid;
+  gap: 28px;
+  width: 100%;
+}
+
+.dashboardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.dashboardHeader h1 {
+  margin: 0;
+}
+
+.dashboardMuted {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0;
+}
+
+.dashboardAction {
+  padding: 12px 22px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ffad62, #ff7827);
+  color: #201208;
+  font-weight: 750;
+}
+
+.dashboardGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.dashboard .card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.dashboardCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dashboardCardHeader h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: -0.3px;
+}
+
+.dashboardCardHeader a {
+  color: var(--muted);
+  transition: color 180ms;
+}
+
+.dashboardCardHeader a:hover {
+  color: var(--accent);
+}
+
+.gradient-orange .dashboardCardHeader h2 svg {
+  color: var(--accent);
+}
+
+.gradient-blue .dashboardCardHeader h2 svg {
+  color: var(--blue);
+}
+
+.gradient-purple .dashboardCardHeader h2 svg {
+  color: var(--purple);
+}
+
+/* NUTRITION */
+
+.nutritionOverview {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.calorieRing {
+  flex-shrink: 0;
+  width: 156px;
+  height: 156px;
+  padding: 9px;
+
+  border-radius: 50%;
+  background: var(--border);
+
+  box-shadow: 0 0 25px #ff852e12;
+}
+
+.calorieRingInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+
+  background: var(--surface);
+  border-radius: 50%;
+}
+
+.calorieRingInner strong {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.calorieRingInner span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.dashboardMacros {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.macroLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.macroTrack {
+  height: 5px;
+  background: var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.macroTrack > div {
+  height: 100%;
+  border-radius: 10px;
+  transition: width 400ms ease;
+}
+
+.mealLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mealLegend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: capitalize;
+}
+
+.mealLegend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+/* PROGRESS AND WORKOUTS */
+
+.dashboardValue {
+  font-size: 30px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.dashboardEmpty {
+  display: flex;
+  min-height: 150px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+
+  text-align: center;
+  color: var(--muted);
+}
+
+.dashboardEmpty a {
+  color: var(--blue);
+}
+
+/* AI COACH */
+
+.coachTitle {
+  margin: 0;
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+
+.coachButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  padding: 12px 18px;
+  border-radius: 12px;
+
+  background: linear-gradient(135deg, #c49af9, #9560df);
+  color: #1a1025;
+  font-weight: 750;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1200px) {
+  .dashboardGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 440px) {
+  .nutritionOverview {
+    flex-direction: column;
+  }
+
+  .dashboardMacros {
+    width: 100%;
+  }
+}
