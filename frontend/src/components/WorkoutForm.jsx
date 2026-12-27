@@ -1,52 +1,86 @@
 import { useState } from "react";
+import { Plus } from "lucide-react";
 
 export default function WorkoutForm({ onAdd, disabled }) {
-  const [name, setName] = useState("");
-  const [type, setType] = useState("strength");
-  const [minutes, setMinutes] = useState("");
+    const [name, setName] = useState("");
+    const [type, setType] = useState("strength");
+    const [minutes, setMinutes] = useState("");
 
-  async function submit(e) {
-    e.preventDefault();
+    async function submit(e) {
+        e.preventDefault();
 
-    if (!name.trim()) return;
+        const duration = Number(minutes);
 
-    const saved = await onAdd({
-        name: name.trim(),
-        type,
-        minutes: Number(minutes) || 0
-    });
+        if (
+            !name.trim() ||
+            !Number.isInteger(duration) ||
+            duration < 1 ||
+            duration > 1440
+        ) return;
 
-    if (!saved) return;
+        const saved = await onAdd({
+            name: name.trim(),
+            type,
+            minutes: duration
+        });
 
-    setName("");
-    setType("strength");
-    setMinutes("");
-}
+        if (!saved) return;
 
-  return (
-    <form onSubmit={submit} style={{ display: "grid", gap: 10, maxWidth: 420 }}>
-      <input
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        placeholder="Workout name (e.g. Push day)"
-      />
+        setName("");
+        setType("strength");
+        setMinutes("");
+    }
 
-      <select value={type} onChange={(e) => setType(e.target.value)}>
-        <option value="strength">Strength</option>
-        <option value="cardio">Cardio</option>
-        <option value="mobility">Mobility</option>
-      </select>
+    return (
+        <form onSubmit={submit} className="recordForm">
+            <label>
+                Workout name
 
-      <input
-        value={minutes}
-        onChange={(e) => setMinutes(e.target.value)}
-        placeholder="Minutes"
-        inputMode="numeric"
-      />
+                <input
+                    value={name}
+                    onChange={e => setName(e.target.value)}
+                    placeholder="e.g. Push day"
+                    maxLength={150}
+                    required
+                    disabled={disabled}
+                />
+            </label>
 
-      <button type="submit" disabled={disabled}>
-          Add workout
-      </button>
-    </form>
-  );
+            <label>
+                Workout type
+
+                <select
+                    value={type}
+                    onChange={e => setType(e.target.value)}
+                    disabled={disabled}
+                >
+                    <option value="strength">Strength</option>
+                    <option value="cardio">Cardio</option>
+                    <option value="mobility">Mobility</option>
+                </select>
+            </label>
+
+            <label>
+                Duration (minutes)
+
+                <input
+                    type="number"
+                    min="1"
+                    max="1440"
+                    step="1"
+                    value={minutes}
+                    onChange={e => setMinutes(e.target.value)}
+                    placeholder="e.g. 45"
+                    required
+                    disabled={disabled}
+                />
+            </label>
+
+            <button type="submit" disabled={disabled}>
+                <Plus size={18} />
+
+                {disabled ? "Please wait..." : "Add workout"}
+            </button>
+        </form>
+    );
 }
