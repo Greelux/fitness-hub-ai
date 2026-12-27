@@ -29,7 +29,9 @@ Recent records may not represent the complete user history.
 
 
 class AIResponseError(Exception):
-    pass
+    def __init__(self, message, code="ai_response_error"):
+        super().__init__(message)
+        self.code = code
 
 
 def trim_messages(
@@ -85,16 +87,14 @@ def iterate_response(req: ChatRequest, stream, user_id: int):
                 ):
                     yield event.delta
 
-                elif event.type == "response.completed":
-                    response = event.response
+                elif event.type == "response.incomplete":
+                    details = event.response.incomplete_details
+                    reason = details.reason if details else "unknown"
 
-                elif event.type in (
-                    "error",
-                    "response.failed",
-                    "response.incomplete",
-                ):
-                    raise AIResponseError(event.type)
-
+                    raise AIResponseError(
+                        f"Response incomplete: {reason}",
+                        code=reason
+                )
         finally:
             stream.close()
 
@@ -155,6 +155,16 @@ def generate_sse(req: ChatRequest, stream, user_id: int):
                 yield f"data: {json.dumps(data, ensure_ascii=False)}\n\n"
 
         yield 'data: {"done": true}\n\n'
+
+    except AIResponseError as error:
+        logger.warning("AI response stopped: %s", error)
+
+        data = {
+            "error": True,
+            "code": error.code
+        }
+
+        yield f"data: {json.dumps(data)}\n\n"
 
     except Exception:
         logger.exception("AI streaming failed")

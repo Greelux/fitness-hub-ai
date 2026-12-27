@@ -13,7 +13,7 @@ export async function sendMessage(messages, onUpdate, signal, token) {
             messages,
             model: "gpt-4o-mini",
             temperature: 0.7,
-            max_output_tokens: 500,
+            max_output_tokens: 1500,
         })
     });
 
@@ -44,7 +44,9 @@ export async function sendMessage(messages, onUpdate, signal, token) {
                 const data = JSON.parse(event.slice(6));
 
                 if (data.error) {
-                    throw new Error("Streaming failed");
+                    const error = new Error("Streaming failed");
+                    error.code = data.code;
+                    throw error;
                 }
 
                 if (data.done) return text;
