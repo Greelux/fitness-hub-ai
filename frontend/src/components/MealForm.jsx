@@ -1,61 +1,119 @@
 import { useState } from "react";
+import { Plus } from "lucide-react";
+
+const initialForm = {
+    name: "",
+    type: "breakfast",
+    kcal: "",
+    p: "",
+    f: "",
+    c: ""
+};
+
+const nutritionFields = [
+    { name: "kcal", label: "Calories (kcal)" },
+    { name: "p", label: "Protein (g)" },
+    { name: "f", label: "Fat (g)" },
+    { name: "c", label: "Carbs (g)" }
+];
 
 export default function MealForm({ onAdd, disabled }) {
-  const [name, setName] = useState(""); // Стан назви страви
-  const [type, setType] = useState("breakfast"); // Стан типу прийому їжі
-  const [kcal, setKcal] = useState(""); // Стан калорій
-  const [p, setP] = useState(""); // Стан білків
-  const [f, setF] = useState(""); // Стан жирів
-  const [c, setC] = useState(""); // Стан вуглеводів
+    const [form, setForm] = useState(initialForm);
 
-  async function submit(e) { 
-    e.preventDefault();  // Забороняємо перезавантаження сторінки
-    if (!name.trim()) return;
+    function handleChange(e) {
+        const { name, value } = e.target;
 
-    const saved = await onAdd({
-        name: name.trim(),
-        type,
-        kcal: Number(kcal) || 0,
-        p: Number(p) || 0,
-        f: Number(f) || 0,
-        c: Number(c) || 0
-    });
+        setForm(previous => ({
+            ...previous,
+            [name]: value
+        }));
+    }
 
-    if (!saved) return;
+    async function submit(e) {
+        e.preventDefault();
 
-    setName("");
-    setType("breakfast");
-    setKcal("");
-    setP("");
-    setF("");
-    setC("");
-}
+        if (!form.name.trim()) return;
 
-  return (
-    <form onSubmit={submit} style={{ display: "grid", gap: 10, maxWidth: 520 }}>
-      <input
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        placeholder="Meal name (e.g. Oatmeal)"
-      />
+        const numbers = {
+            kcal: Number(form.kcal),
+            p: Number(form.p),
+            f: Number(form.f),
+            c: Number(form.c)
+        };
 
-      <select value={type} onChange={(e) => setType(e.target.value)}>
-        <option value="breakfast">Breakfast</option>
-        <option value="lunch">Lunch</option>
-        <option value="dinner">Dinner</option>
-        <option value="snack">Snack</option>
-      </select>
+        if (
+            Object.values(numbers).some(
+                value => !Number.isFinite(value) || value < 0
+            )
+        ) return;
 
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-        <input value={kcal} onChange={(e) => setKcal(e.target.value)} placeholder="kcal" inputMode="numeric" />
-        <input value={p} onChange={(e) => setP(e.target.value)} placeholder="P" inputMode="numeric" />
-        <input value={f} onChange={(e) => setF(e.target.value)} placeholder="F" inputMode="numeric" />
-        <input value={c} onChange={(e) => setC(e.target.value)} placeholder="C" inputMode="numeric" />
-      </div>
+        const saved = await onAdd({
+            name: form.name.trim(),
+            type: form.type,
+            ...numbers
+        });
 
-      <button type= "submit" disabled={disabled}>
-        Add meal
-      </button>
-    </form>
-  );
+        if (!saved) return;
+
+        setForm(initialForm);
+    }
+
+    return (
+        <form onSubmit={submit} className="recordForm">
+            <label>
+                Meal name
+
+                <input
+                    name="name"
+                    value={form.name}
+                    onChange={handleChange}
+                    placeholder="e.g. Oatmeal"
+                    maxLength={150}
+                    required
+                    disabled={disabled}
+                />
+            </label>
+
+            <label>
+                Meal type
+
+                <select
+                    name="type"
+                    value={form.type}
+                    onChange={handleChange}
+                    disabled={disabled}
+                >
+                    <option value="breakfast">Breakfast</option>
+                    <option value="lunch">Lunch</option>
+                    <option value="dinner">Dinner</option>
+                    <option value="snack">Snack</option>
+                </select>
+            </label>
+
+            <div className="mealFields">
+                {nutritionFields.map(field => (
+                    <label key={field.name}>
+                        {field.label}
+
+                        <input
+                            type="number"
+                            name={field.name}
+                            min="0"
+                            step="any"
+                            value={form[field.name]}
+                            onChange={handleChange}
+                            placeholder="0"
+                            disabled={disabled}
+                        />
+                    </label>
+                ))}
+            </div>
+
+            <button type="submit" disabled={disabled}>
+                <Plus size={18} />
+
+                {disabled ? "Please wait..." : "Add meal"}
+            </button>
+        </form>
+    );
 }

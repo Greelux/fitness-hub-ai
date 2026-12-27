@@ -214,3 +214,102 @@
         font-size: 24px;
     }
 }
+
+/* =========================
+   NUTRITION
+========================= */
+
+.nutritionPageHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.nutritionSummary {
+    display: grid;
+    gap: 20px;
+}
+
+.nutritionSummary .recordHeader {
+    margin-bottom: 0;
+}
+
+.nutritionSummary .calorieRing {
+    width: 180px;
+    height: 180px;
+}
+
+.nutritionSummary .nutritionOverview {
+    gap: 36px;
+}
+
+.nutritionSummary .macroTrack {
+    height: 7px;
+}
+
+.nutritionFilters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.nutritionFilters input {
+    flex: 1;
+    min-width: 120px;
+}
+
+.mealFields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.mealType {
+    color: var(--accent);
+    font-size: 12px;
+    text-transform: capitalize;
+}
+
+.mealMacroTags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 5px 0;
+}
+
+.mealMacroTags span {
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.proteinTag {
+    color: var(--green);
+    background: #54ccb415;
+}
+
+.carbsTag {
+    color: var(--accent);
+    background: #ffc36b15;
+}
+
+.fatTag {
+    color: var(--purple);
+    background: #a575ed15;
+}
+
+@media (max-width: 600px) {
+    .nutritionSummary .nutritionOverview {
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .nutritionFilters input,
+    .nutritionFilters select {
+        width: 100%;
+    }
+}
