@@ -313,3 +313,57 @@
         width: 100%;
     }
 }
+
+
+.progressPage .recordStatIcon,
+.progressPage .recordItemIcon {
+    color: var(--blue);
+    background: #549cff18;
+}
+
+.progressPage .recordTitle svg {
+    color: var(--blue);
+}
+
+.progressPage .recordForm button[type="submit"] {
+    background: linear-gradient(135deg, #8bbcff, #549cff);
+    color: #0c1a2b;
+}
+
+.progressChart {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.progressNote {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    white-space: pre-wrap;
+}
+
+.progressPage textarea {
+    width: 100%;
+    resize: vertical;
+}
+
+.recordForm,
+.recordForm label {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.recordForm input,
+.recordForm select,
+.recordForm textarea {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.progressPage .recordForm textarea {
+    resize: none;
+    height: 110px;
+    overflow-y: auto;
+}

@@ -1,25 +1,66 @@
-export default function ProgressList({ items, onDelete }) {
-  if (!items.length) return <p>No progress entries yet.</p>;
+import { Scale, Trash2 } from "lucide-react";
 
-  return (
-    <div style={{ marginTop: 16, display: "grid", gap: 10 }}>
-      {items.map((e) => (
-        <div
-          key={e.id}
-          style={{ border: "1px solid #444", borderRadius: 10, padding: 12 }}
-        >
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-            <div>
-              <b>{e.weight} kg</b> <span style={{ opacity: 0.8 }}>{e.date}</span>
-              {e.note && <div style={{ opacity: 0.85 }}>{e.note}</div>}
+export default function ProgressList({
+    items,
+    onDelete,
+    disabled
+}) {
+    if (!items.length) {
+        return (
+            <div className="recordEmpty">
+                <Scale size={36} />
+                <p>No measurements yet.</p>
             </div>
+        );
+    }
 
-            <button type="button" onClick={() => onDelete(e.id)}>
-              Delete
-            </button>
-          </div>
+    const sortedItems = [...items].sort(
+        (a, b) => b.date.localeCompare(a.date) || b.id - a.id
+    );
+
+    return (
+        <div className="recordList">
+            {sortedItems.map(entry => (
+                <div className="recordItem" key={entry.id}>
+                    <div className="recordItemIcon">
+                        <Scale size={22} />
+                    </div>
+
+                    <div className="recordItemInfo">
+                        <strong>{entry.weight} kg</strong>
+
+                        <span className="recordDate">
+                            {new Date(`${entry.date}T00:00:00`)
+                                .toLocaleDateString("en-GB", {
+                                    day: "numeric",
+                                    month: "long",
+                                    year: "numeric"
+                                })}
+                        </span>
+
+                        {entry.note && (
+                            <p className="progressNote">
+                                {entry.note}
+                            </p>
+                        )}
+                    </div>
+
+                    <button
+                        type="button"
+                        className="recordDelete"
+                        disabled={disabled}
+                        title="Delete measurement"
+                        aria-label={`Delete measurement from ${entry.date}`}
+                        onClick={() => {
+                            if (window.confirm("Delete this measurement?")) {
+                                onDelete(entry.id);
+                            }
+                        }}
+                    >
+                        <Trash2 size={18} />
+                    </button>
+                </div>
+            ))}
         </div>
-      ))}
-    </div>
-  );
+    );
 }
