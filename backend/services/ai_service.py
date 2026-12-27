@@ -78,14 +78,20 @@ def iterate_response(req: ChatRequest, stream, user_id: int):
 
     while True:
         response = None
+        last_event = None
 
         try:
             for event in stream:
+                last_event = event.type
+
                 if event.type in (
                     "response.output_text.delta",
                     "response.refusal.delta",
                 ):
                     yield event.delta
+
+                elif event.type == "response.completed":
+                    response = event.response
 
                 elif event.type == "response.incomplete":
                     details = event.response.incomplete_details
@@ -94,12 +100,19 @@ def iterate_response(req: ChatRequest, stream, user_id: int):
                     raise AIResponseError(
                         f"Response incomplete: {reason}",
                         code=reason
-                )
+                    )
+
+                elif event.type in ("error", "response.failed"):
+                    raise AIResponseError(event.type)
+
         finally:
             stream.close()
 
         if response is None:
-            raise AIResponseError("Response interrupted")
+            raise AIResponseError(
+                f"Response interrupted. Last event: {last_event}",
+                code="response_interrupted"
+            )
 
         tool_calls = [
             item for item in response.output
