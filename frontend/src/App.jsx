@@ -1,4 +1,5 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Outlet, Navigate } from "react-router-dom";
+
 import Navbar from "./components/Navbar.jsx";
 import Home from "./pages/Home.jsx";
 import Workouts from "./pages/Workouts.jsx";
@@ -14,26 +15,54 @@ import { RequireAuth } from "./context/AuthContext";
 import "@fontsource-variable/manrope";
 import "./App.css";
 
+function AppLayout({ theme, setTheme }) {
+    return (
+        <div className={`app-shell ${theme}`}>
+            <Navbar theme={theme} setTheme={setTheme} />
+
+            <main className="container">
+                <Outlet />
+            </main>
+        </div>
+    );
+}
+
 export default function App() {
-  const [theme, setTheme] = useLocalStorage("theme", "dark");
+    const [theme, setTheme] = useLocalStorage("theme", "dark");
 
-  return (
-    <div className={`app-shell ${theme}`}>
-      <Navbar theme={theme} setTheme={setTheme} />
-
-      <main className="container">
+    return (
         <Routes>
-          <Route path="/"element={<RequireAuth><Home /></RequireAuth>}/>
+            <Route
+                path="/auth"
+                element={
+                    <div className={`auth-shell ${theme}`}>
+                        <Auth theme={theme} setTheme={setTheme} />
+                    </div>
+                }
+            />
 
-          <Route path="/workouts" element={<RequireAuth><Workouts /></RequireAuth>} />
-          <Route path="/nutrition" element={<RequireAuth><Nutrition /></RequireAuth>} />
-          <Route path="/progress" element={<RequireAuth><Progress /></RequireAuth>} />
-          <Route path="/ai-coach" element={<RequireAuth><AICoach /></RequireAuth>} />
-          <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
+            <Route
+                element={
+                    <RequireAuth>
+                        <AppLayout
+                            theme={theme}
+                            setTheme={setTheme}
+                        />
+                    </RequireAuth>
+                }
+            >
+                <Route path="/" element={<Home />} />
+                <Route path="/workouts" element={<Workouts />} />
+                <Route path="/nutrition" element={<Nutrition />} />
+                <Route path="/progress" element={<Progress />} />
+                <Route path="/ai-coach" element={<AICoach />} />
+                <Route path="/profile" element={<Profile />} />
+            </Route>
 
-          <Route path="/auth" element={<Auth />} />
+            <Route
+                path="*"
+                element={<Navigate to="/" replace />}
+            />
         </Routes>
-      </main>
-    </div>
-  );
+    );
 }
