@@ -17,6 +17,20 @@ from schemas.auth import (
     TokenResponse,
 )
 
+from datetime import datetime, timezone
+from fastapi import Response
+
+from core.tokens import ACCESS_TOKEN_MINUTES
+
+from core.refresh_tokens import (
+    REFRESH_COOKIE_NAME,
+    require_trusted_origin,
+    find_refresh_session,
+    create_refresh_session,
+    rotate_refresh_token,
+    set_refresh_cookie,
+    clear_refresh_cookie,
+)
 
 router = APIRouter(
     prefix="/auth",
@@ -70,8 +84,11 @@ DUMMY_PASSWORD_HASH = hash_password("dummy-password-for-timing")
 def login(
     data: UserLogin,
     request: Request,
+    response: Response,
     db: Session = Depends(get_db)
 ):
+    require_trusted_origin(request)
+
     client_ip = request.client.host if request.client else "unknown"
     check_rate_limit(client_ip)
 
@@ -98,8 +115,27 @@ def login(
             detail="Invalid email or password"
         )
 
+    old_session = find_refresh_session(
+        db,
+        request.cookies.get(REFRESH_COOKIE_NAME)
+    )
+
+    if old_session:
+        db.delete(old_session)
+
+    session, refresh_token = create_refresh_session(db, user.id)
+
+    session_id = session.id
+    user_id = user.id
+    expires_at = session.expires_at
+
+    db.commit()
+
+    set_refresh_cookie(response, refresh_token, expires_at)
+
     return TokenResponse(
-        access_token=create_access_token(user.id)
+        access_token=create_access_token(user_id, session_id),
+        expires_in=ACCESS_TOKEN_MINUTES * 60
     )
 
 
@@ -111,3 +147,68 @@ def get_me(
     current_user: User = Depends(get_current_user)
 ):
     return current_user
+
+@router.post(
+    "/refresh",
+    response_model=TokenResponse
+)
+def refresh(
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db)
+):
+    require_trusted_origin(request)
+
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(client_ip)
+
+    token = request.cookies.get(REFRESH_COOKIE_NAME)
+    session = find_refresh_session(db, token)
+
+    if (
+        session is None
+        or session.expires_at <= datetime.now(timezone.utc)
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or expired session"
+        )
+
+    new_refresh_token = rotate_refresh_token(session)
+
+    session_id = session.id
+    user_id = session.user_id
+    expires_at = session.expires_at
+
+    db.commit()
+
+    set_refresh_cookie(
+        response,
+        new_refresh_token,
+        expires_at
+    )
+
+    return TokenResponse(
+        access_token=create_access_token(user_id, session_id),
+        expires_in=ACCESS_TOKEN_MINUTES * 60
+    )
+
+@router.post("/logout", status_code=204)
+def logout(
+    request: Request,
+    db: Session = Depends(get_db)
+):
+    require_trusted_origin(request)
+
+    token = request.cookies.get(REFRESH_COOKIE_NAME)
+    session = find_refresh_session(db, token)
+
+    if session:
+        db.delete(session)
+        db.commit()
+
+    response = Response(status_code=204)
+
+    clear_refresh_cookie(response)
+
+    return response

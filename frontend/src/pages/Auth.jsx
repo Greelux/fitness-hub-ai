@@ -15,7 +15,7 @@ import ThemeToggle from "../components/ThemeToggle";
 import "./Auth.css";
 
 export default function Auth({ theme, setTheme }) {
-    const { user, signIn } = useAuth();
+    const { user, signIn, ready } = useAuth();
 
     const [isRegister, setIsRegister] = useState(false);
     const [email, setEmail] = useState("");
@@ -51,6 +51,13 @@ export default function Auth({ theme, setTheme }) {
         setIsRegister(previous => !previous);
         setShowPassword(false);
         setError("");
+    }
+    if (!ready) {
+        return (
+            <div className="auth-loading" role="status">
+                Restoring session...
+            </div>
+        );
     }
 
     if (user) {

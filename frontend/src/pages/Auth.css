@@ -286,3 +286,14 @@
         min-height: 100dvh;
     }
 }
+
+.auth-loading {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+
+    background: var(--bg, #0c0c0e);
+    color: var(--muted, #9999a3);
+
+    font-size: 14px;
+}
